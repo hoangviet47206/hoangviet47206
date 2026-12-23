@@ -21,24 +21,26 @@ const config = JSON.parse(await readFile(join(here, 'config.json'), 'utf8'));
 /* ------------------------------------------------------------------ */
 const THEMES = {
   light: {
-    card: '#FAFAFA', border: '#DFDFDF', text: '#111111', muted: '#666666',
-    accent: '#111111',
-    ramp: ['#EAEAEA', '#CFCFCF', '#A1A1A1', '#5E5E5E', '#181818'],
-    streakRamp: ['#EAEAEA', '#D2D2D2', '#ACACAC', '#7D7D7D', '#4D4D4D'],
-    nameFill: '#141414',
-    streakFill: '#000000',
-    streakStroke: '#000000',
+    card: '#FAFAFA', border: '#E0E0E0', text: '#111111', muted: '#666666',
+    accent: '#1A7F37',
+    ramp: ['#EBEDF0', '#9BE9A8', '#40C463', '#2DA44E', '#116329'],
+    avatarRamp: ['#EAEAEA', '#CFCFCF', '#A1A1A1', '#5E5E5E', '#181818'],
+    streakRamp: ['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],
+    nameFill: '#2DA44E',
+    streakFill: '#2DA44E',
+    streakStroke: '#111111',
     glow: '#FFFFFF',
   },
   dark: {
     card: '#0F0F0F', border: '#2A2A2A', text: '#F2F2F2', muted: '#8C8C8C',
-    accent: '#FFFFFF',
-    ramp: ['#1C1C1C', '#3B3B3B', '#666666', '#9E9E9E', '#DEDEDE'],
-    streakRamp: ['#1C1C1C', '#343434', '#525252', '#787878', '#A6A6A6'],
-    nameFill: '#D4D4D4',
-    streakFill: '#FFFFFF',
-    streakStroke: '#FFFFFF',
-    glow: '#FFFFFF',
+    accent: '#39D353',
+    ramp: ['#1B1F1D', '#0E4429', '#006D32', '#26A641', '#39D353'],
+    avatarRamp: ['#1C1C1C', '#3B3B3B', '#666666', '#9E9E9E', '#DEDEDE'],
+    streakRamp: ['#1B1F1D', '#0E4429', '#006D32', '#26A641', '#39D353'],
+    nameFill: '#39D353',
+    streakFill: '#39D353',
+    streakStroke: '#D4FFE0',
+    glow: '#D4FFE0',
   },
 };
 
@@ -344,12 +346,12 @@ async function headerCard(mode) {
   const T = c.T;
   let body = '';
 
-  // Left: avatar grid
+  // Left: avatar grid (crisp monochrome to match the B&W artwork)
   const N = 40, pitch = 9.5, sq = 8, ox = 40, oy = 20;
   if (avatarCells) {
-    const sh = shades(T.ramp, 7); // light -> strong
+    const sh = shades(T.avatarRamp, 7); // light -> strong
     // light mode: dark pixels = strong shade; dark mode: flipped so it still reads as a face
-    const colorFor = (lv) => (lv === 0 ? T.ramp[0] : mode === 'light' ? sh[lv - 1] : sh[7 - lv]);
+    const colorFor = (lv) => (lv === 0 ? T.avatarRamp[0] : mode === 'light' ? sh[lv - 1] : sh[7 - lv]);
     body += `<g>`;
     for (const { gx, gy, level } of avatarCells) {
       const cls = c.anim('pop', 0.1 + (gx + gy) * 0.022);
@@ -510,8 +512,8 @@ async function languagesCard(mode) {
   let rest = 100 - pct.reduce((a, b) => a + b, 0);
   raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { pct[i]++; rest--; } });
   const palette = mode === 'light'
-    ? ['#111111', '#3B3B3B', '#666666', '#919191', '#B8B8B8', '#D6D6D6']
-    : ['#F5F5F5', '#C7C7C7', '#9A9A9A', '#707070', '#4D4D4D', '#333333'];
+    ? ['#116329', '#2DA44E', '#4AC26B', '#1B7C83', '#9BE9A8', '#8B949E']
+    : ['#39D353', '#26A641', '#006D32', '#2DD4BF', '#0E4429', '#57606A'];
   let body = c.text(32, 48, '## languages', { size: 22, weight: 700 }) + c.text(210, 48, '// 1 square = 1%', { size: 14, fill: T.muted });
   body += sampleBadge(c, 598, 30);
   const pitch = 25, sq = 21, ox = 32, oy = 76;
