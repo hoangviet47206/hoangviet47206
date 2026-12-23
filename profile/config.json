@@ -1,0 +1,73 @@
+{
+  "username": "hoangviet47206",
+  "fullName": "Nguyen Hoang Viet",
+  "headerName": "VIET",
+  "role": "Aspiring SOC Analyst | Blue Team",
+  "tagline": "SIEM · Detection Engineering · Incident Response",
+  "location": "Hanoi, Vietnam",
+  "avatar": {
+    "file": "avatar.jpg",
+    "crop": { "left": 0.24, "top": 0.06, "size": 0.62 }
+  },
+  "about": [
+    { "message": "Open to SOC / Cybersecurity internships", "date": "now" },
+    { "message": "Studying for HTB CJCA + Microsoft SC-200", "date": "this week" },
+    { "message": "Wired Wazuh Active Response -> n8n -> Telegram alerts", "date": "last month" },
+    { "message": "Wrote custom Wazuh rules: SSH brute-force & webshell", "date": "2026" },
+    { "message": "Started Cybersecurity @ VNU-UET", "date": "2024" }
+  ],
+  "stack": [
+    { "name": "Wazuh", "icon": "shield" },
+    { "name": "Wireshark", "slug": "wireshark" },
+    { "name": "YARA", "icon": "scan" },
+    { "name": "n8n", "slug": "n8n" },
+    { "name": "Linux", "slug": "linux" },
+    { "name": "Kali Linux", "slug": "kalilinux" },
+    { "name": "Ubuntu", "slug": "ubuntu" },
+    { "name": "Windows", "icon": "windows" },
+    { "name": "Python", "slug": "python" },
+    { "name": "Bash", "slug": "gnubash" },
+    { "name": "C++", "slug": "cplusplus" },
+    { "name": "Java", "slug": "openjdk" },
+    { "name": "JavaScript", "slug": "javascript" },
+    { "name": "Docker", "slug": "docker" },
+    { "name": "MySQL", "slug": "mysql" },
+    { "name": "Git", "slug": "git" }
+  ],
+  "projects": [
+    {
+      "name": "cybersecurity-home-lab",
+      "url": "https://github.com/hoangviet47206/cybersecurity-home-lab",
+      "description": "Blue Team lab: Wazuh SIEM, custom detection rules, SOAR with n8n + Telegram, YARA and Wireshark forensics.",
+      "language": "Wazuh",
+      "tags": ["SIEM", "SOAR", "MITRE ATT&CK"]
+    },
+    {
+      "name": "employee-management",
+      "url": "https://github.com/hoangviet47206/employee-management",
+      "description": "Node.js + MySQL app focused on security: RBAC, audit logging, rate limiting, CSP and security headers.",
+      "language": "JavaScript",
+      "tags": ["RBAC", "Audit log", "AppSec"]
+    },
+    {
+      "name": "ctf-writeups",
+      "url": "https://github.com/hoangviet47206/ctf-writeups",
+      "description": "Write-ups of CTF challenges: vulnerability analysis, web exploitation and step-by-step solutions.",
+      "language": "Python",
+      "tags": ["CTF", "Web security"]
+    },
+    {
+      "name": "oop_project",
+      "url": "https://github.com/hoangviet47206/oop_project",
+      "description": "Arkanoid game built with Java and JavaFX: OOP design, power-ups, sound effects and score saving.",
+      "language": "Java",
+      "tags": ["Java", "JavaFX", "OOP"]
+    }
+  ],
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/hoangviet47206", "icon": "github" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/nguy%E1%BB%85n-ho%C3%A0ng-vi%E1%BB%87t-657442358/", "icon": "linkedin" },
+    { "label": "Email", "url": "mailto:24022843@vnu.edu.vn", "icon": "mail" }
+  ],
+  "excludeLanguages": []
+}
