@@ -190,6 +190,28 @@ const LINE_ICONS = {
   box: '<rect x="4" y="4" width="16" height="16" rx="3"/>',
   repo: '<path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12v-4"/><path d="M9 7h6"/>',
 };
+const BRAND_COLORS = {
+  // Custom line icons
+  shield: '#00A9E0',   // Wazuh blue
+  scan: '#E03E3E',     // YARA red
+  windows: '#0078D4',  // Windows blue
+  // Brand overrides where simple-icons hex is monochrome/too pale
+  openjdk: '#ED8B00',  // Java orange (simple-icons uses #000000)
+  n8n: '#EA4B71',      // n8n coral-red
+  docker: '#2496ED',   // Docker whale blue
+  cplusplus: '#00599C',
+};
+function brandColor(spec, mode, fallback) {
+  let hex = spec.color || BRAND_COLORS[spec.slug] || BRAND_COLORS[spec.icon];
+  if (!hex && spec.slug && iconsBySlug.has(spec.slug)) hex = '#' + iconsBySlug.get(spec.slug).hex;
+  if (!hex) return fallback;
+  // Keep very dark/very bright brand colors readable on light/dark tiles
+  const [r, g, b] = hex2rgb(hex);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (mode === 'dark' && lum < 0.25) return mix(hex, '#FFFFFF', 0.32);
+  if (mode === 'light' && lum > 0.78) return mix(hex, '#000000', 0.18);
+  return hex;
+}
 /** Icon at (x,y) with size s, in colour `color`. */
 function icon(spec, x, y, s, color) {
   const si = iconsBySlug.get(spec.slug) || (!LINE_ICONS[spec.icon] && iconsBySlug.get(spec.icon));
@@ -464,7 +486,7 @@ async function stackCard(mode) {
     const cls = c.anim('flip', 0.2 + i * 0.12);
     const label = it.name.length > 11 ? it.name.slice(0, 10) + '.' : it.name;
     body += `<g class="${cls}"><rect x="${r2(x)}" y="${y}" width="${tile}" height="${tile}" rx="14" fill="${T.ramp[0]}" stroke="${T.border}" stroke-width="1.5"/>` +
-      icon(it, x + tile / 2 - 24, y + 26, 48, T.accent) +
+      icon(it, x + tile / 2 - 24, y + 26, 48, brandColor(it, mode, T.accent)) +
       c.text(x + tile / 2, y + tile - 22, label, { size: 15, anchor: 'middle' }) + `</g>`;
   });
   return c.svg(body, `Tech stack: ${items.map((i) => i.name).join(', ')}`);
