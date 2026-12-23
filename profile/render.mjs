@@ -21,17 +21,26 @@ const config = JSON.parse(await readFile(join(here, 'config.json'), 'utf8'));
 /* ------------------------------------------------------------------ */
 const THEMES = {
   light: {
-    card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', muted: '#7A5E5A',
-    ramp: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
+    card: '#FAFAFA', border: '#DFDFDF', text: '#111111', muted: '#666666',
+    accent: '#111111',
+    ramp: ['#EAEAEA', '#CFCFCF', '#A1A1A1', '#5E5E5E', '#181818'],
+    streakRamp: ['#EAEAEA', '#D2D2D2', '#ACACAC', '#7D7D7D', '#4D4D4D'],
+    nameFill: '#141414',
+    streakFill: '#000000',
+    streakStroke: '#000000',
     glow: '#FFFFFF',
   },
   dark: {
-    card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', muted: '#A98F8B',
-    ramp: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
-    glow: '#FFD9D6',
+    card: '#0F0F0F', border: '#2A2A2A', text: '#F2F2F2', muted: '#8C8C8C',
+    accent: '#FFFFFF',
+    ramp: ['#1C1C1C', '#3B3B3B', '#666666', '#9E9E9E', '#DEDEDE'],
+    streakRamp: ['#1C1C1C', '#343434', '#525252', '#787878', '#A6A6A6'],
+    nameFill: '#D4D4D4',
+    streakFill: '#FFFFFF',
+    streakStroke: '#FFFFFF',
+    glow: '#FFFFFF',
   },
 };
-const ACCENT = '#E1141A';
 
 const hex2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgb2hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -53,7 +62,7 @@ function shades(ramp, n) {
 /* Helpers                                                            */
 /* ------------------------------------------------------------------ */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const ascii = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Ä‘/g, 'd').replace(/Ä/g, 'D');
+const ascii = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd').replace(/\u0110/g, 'D');
 const r2 = (n) => Math.round(n * 100) / 100;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const CW = 0.6; // JetBrains Mono advance width (em)
@@ -108,7 +117,8 @@ class Card {
     s = Math.round(s / 0.04) * 0.04;
     const key = `${type}-${s.toFixed(2)}`;
     if (this.kf.has(key)) return this.kf.get(key);
-    const id = `${type[0]}${this.kf.size}`;
+    const prefix = { pop: 'ap', fade: 'af', drop: 'ad', flip: 'al', rise: 'ar' }[type];
+    const id = `${prefix}${this.kf.size}`;
     const c = this.clear + Math.min(s, 6) * 0.08;
     const [hid, mid, vis] = {
       pop: ['opacity:0;transform:scale(.25)', 'opacity:1;transform:scale(1.12)', 'opacity:1;transform:scale(1)'],
@@ -365,7 +375,7 @@ async function headerCard(mode) {
   const rndClass = (s, t1) => {
     const key = `${Math.round(s / 0.04)}-${Math.round(t1 / 0.04)}`;
     if (rndKf.has(key)) return rndKf.get(key);
-    const id = `r${rndKf.size}`;
+    const id = `rg${rndKf.size}`;
     c.css.push(`@keyframes ${id}{0%,${c.P(s)}%{opacity:0;transform:scale(.3)}${c.P(s + 0.3)}%,${c.P(t1)}%{opacity:1;transform:scale(1)}${c.P(t1 + 0.5)}%,100%{opacity:0;transform:scale(1)}}.${id}{animation:${id} ${c.D}s ease-out infinite}`);
     rndKf.set(key, id);
     return id;
@@ -377,23 +387,23 @@ async function headerCard(mode) {
     const lv = rnd() < 0.42 ? 0 : 1 + Math.floor(rnd() * 4);
     if (lv) layer += `<rect class="${rndClass(0.15 + x * 0.035 + rnd() * 0.25, tName + x * 0.05)}" x="${X}" y="${Y}" width="${gs}" height="${gs}" rx="3.5" fill="${T.ramp[lv]}" opacity="0"/>`;
     if (lit.has(`${x},${y}`)) {
-      nameRects += `<rect class="${c.anim('pop', tName + (x - nc0) * 0.07)}" x="${X}" y="${Y}" width="${gs}" height="${gs}" rx="3.5" fill="${mode === 'light' ? T.ramp[3] : T.ramp[4]}"/>`;
+      nameRects += `<rect class="${c.anim('pop', tName + (x - nc0) * 0.07)}" x="${X}" y="${Y}" width="${gs}" height="${gs}" rx="3.5" fill="${T.nameFill}"/>`;
       clip += `<rect x="${X}" y="${Y}" width="${gs}" height="${gs}" rx="3.5"/>`;
     }
   }
   const sweepStart = tName + nameCols * 0.07 + 0.5;
-  c.css.push(`@keyframes sw{0%,${c.P(sweepStart)}%{transform:translateX(-260px)}${c.P(sweepStart + 1.4)}%,100%{transform:translateX(${760 + 260}px)}}.sw{animation:sw ${c.D}s ease-in-out infinite}`);
-  body += `<defs><clipPath id="nm">${clip}</clipPath><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="${T.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${T.glow}" stop-opacity=".75"/><stop offset="1" stop-color="${T.glow}" stop-opacity="0"/></linearGradient></defs>`;
+  c.css.push(`@keyframes sw{0%,${c.P(sweepStart)}%{transform:translateX(0)}${c.P(sweepStart + 1.4)}%,100%{transform:translateX(${760 + 320}px)}}.sw{animation:sw ${c.D}s ease-in-out infinite}`);
+  body += `<defs><clipPath id="nm">${clip}</clipPath><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="${T.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${T.glow}" stop-opacity=".9"/><stop offset="1" stop-color="${T.glow}" stop-opacity="0"/></linearGradient></defs>`;
   body += `<g>${grid}</g><g>${layer}</g><g>${nameRects}</g>`;
-  body += `<g clip-path="url(#nm)"><rect class="sw" x="${r2(gx0 - 200)}" y="${gy0}" width="200" height="${rows * gp}" fill="url(#sg)" style="transform:translateX(-260px)"/></g>`;
+  body += `<g clip-path="url(#nm)"><rect class="sw" x="${r2(gx0 - 240)}" y="${gy0}" width="200" height="${rows * gp}" fill="url(#sg)"/></g>`;
 
   // Role, location
   const ty = gy0 + rows * gp + 40;
   body += c.text(gx0 + 2, ty, config.role, { size: 26, weight: 700, cls: c.anim('rise', sweepStart - 0.6) });
   body += c.text(gx0 + 2, ty + 36, `${config.tagline}`, { size: 17, fill: T.muted, cls: c.anim('rise', sweepStart - 0.4) });
   body += `<g class="${c.anim('rise', sweepStart - 0.2)}">` +
-    `<rect x="${r2(gx0 + 2)}" y="${ty + 54}" width="12" height="12" rx="2.5" fill="${ACCENT}"/>` +
-    c.text(gx0 + 24, ty + 65, `${config.location}  Â·  @${config.username}`, { size: 16, fill: T.muted }) + `</g>`;
+    `<rect x="${r2(gx0 + 2)}" y="${ty + 54}" width="12" height="12" rx="2.5" fill="${T.accent}"/>` +
+    c.text(gx0 + 24, ty + 65, `${config.location}  \u00b7  @${config.username}`, { size: 16, fill: T.muted }) + `</g>`;
 
   return c.svg(body, `${ascii(config.fullName)} - ${config.role}, ${config.location}`);
 }
@@ -405,7 +415,7 @@ async function aboutCard(mode) {
   const T = c.T;
   let body = '';
   // terminal title bar
-  body += [ACCENT, T.ramp[2], T.ramp[1]].map((f, i) => `<rect x="${32 + i * 22}" y="28" width="12" height="12" rx="3" fill="${f}"/>`).join('');
+  body += [T.accent, T.ramp[2], T.ramp[1]].map((f, i) => `<rect x="${32 + i * 22}" y="28" width="12" height="12" rx="3" fill="${f}"/>`).join('');
   body += c.text(110, 39, `~/${config.username}`, { size: 14, fill: T.muted });
   body += c.text(1248, 39, 'about.md', { size: 14, fill: T.muted, anchor: 'end' });
   body += `<rect x="32" y="56" width="1216" height="1" fill="${T.border}"/>`;
@@ -416,18 +426,18 @@ async function aboutCard(mode) {
   const L = y1 - y0;
   const tEnd = 0.5 + (items.length - 1) * 0.5;
   c.css.push(`@keyframes br{0%,${c.P(0.4)}%{stroke-dashoffset:${L}}${c.P(tEnd)}%,${c.P(c.clear)}%{stroke-dashoffset:0}${c.P(c.clear + 0.6)}%,100%{stroke-dashoffset:${L}}}.br{animation:br ${c.D}s linear infinite}`);
-  body += `<path class="br" d="M${gx} ${y0}V${y1}" stroke="${ACCENT}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="0" fill="none"/>`;
+  body += `<path class="br" d="M${gx} ${y0}V${y1}" stroke="${T.accent}" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="0" fill="none"/>`;
   items.forEach((it, i) => {
     const y = top + 26 + i * lineH;
     const s = 0.5 + i * 0.5;
     const hash = createHash('sha1').update(it.message).digest('hex').slice(0, 7);
     let x = 92;
-    let row = `<rect x="${gx - 8}" y="${y - 8}" width="16" height="16" rx="3.5" fill="${i === 0 ? ACCENT : T.card}" stroke="${ACCENT}" stroke-width="3"/>`;
-    row += c.text(x, y + 6, hash, { size: 18, fill: mode === 'light' ? T.ramp[4] : T.ramp[4] });
+    let row = `<rect x="${gx - 8}" y="${y - 8}" width="16" height="16" rx="3.5" fill="${i === 0 ? T.accent : T.card}" stroke="${T.accent}" stroke-width="3"/>`;
+    row += c.text(x, y + 6, hash, { size: 18, fill: T.ramp[3] });
     x += 8 * 18 * CW + 6;
     if (i === 0) {
       const lbl = '(HEAD -> main)';
-      row += c.text(x, y + 6, lbl, { size: 18, weight: 700, fill: ACCENT });
+      row += c.text(x, y + 6, lbl, { size: 18, weight: 700, fill: T.accent });
       x += (lbl.length + 1) * 18 * CW;
     }
     row += c.text(x, y + 6, it.message, { size: 18 });
@@ -452,7 +462,7 @@ async function stackCard(mode) {
     const cls = c.anim('flip', 0.2 + i * 0.12);
     const label = it.name.length > 11 ? it.name.slice(0, 10) + '.' : it.name;
     body += `<g class="${cls}"><rect x="${r2(x)}" y="${y}" width="${tile}" height="${tile}" rx="14" fill="${T.ramp[0]}" stroke="${T.border}" stroke-width="1.5"/>` +
-      icon(it, x + tile / 2 - 24, y + 26, 48, mode === 'light' ? T.ramp[4] : T.ramp[4]) +
+      icon(it, x + tile / 2 - 24, y + 26, 48, T.accent) +
       c.text(x + tile / 2, y + tile - 22, label, { size: 15, anchor: 'middle' }) + `</g>`;
   });
   return c.svg(body, `Tech stack: ${items.map((i) => i.name).join(', ')}`);
@@ -464,10 +474,9 @@ async function statsCard(mode) {
   const s = data.stats;
   const metrics = [['commits', s.commits], ['PRs', s.prs], ['issues', s.issues], ['stars', s.stars], ['repos', s.repos]];
   const maxV = Math.max(...metrics.map((m) => m[1]), 1);
-  const maxBlocks = 9, bw = 64, bh = 18, bg = 4, colGap = 50;
-  const ox = (630 - (metrics.length * bw + (metrics.length - 1) * (colGap + bw - bw))) / 2;
+  const maxBlocks = 9, bw = 64, bh = 18, bg = 4;
   const base = 300;
-  let body = c.text(32, 48, '## stats', { size: 22, weight: 700 }) + c.text(150, 48, data.sample ? '// last year' : `// last year Â· ${data.fetchedAt}`, { size: 14, fill: T.muted });
+  let body = c.text(32, 48, '## stats', { size: 22, weight: 700 }) + c.text(150, 48, data.sample ? '// last year' : `// last year \u00b7 ${data.fetchedAt}`, { size: 14, fill: T.muted });
   body += sampleBadge(c, 598, 30);
   const step = (630 - 64) / metrics.length;
   metrics.forEach(([label, v], k) => {
@@ -501,8 +510,8 @@ async function languagesCard(mode) {
   let rest = 100 - pct.reduce((a, b) => a + b, 0);
   raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { pct[i]++; rest--; } });
   const palette = mode === 'light'
-    ? ['#9A0B10', '#E1141A', '#F08A80', '#C2410C', '#F7C6BF', '#B8A29E']
-    : ['#FF5A5E', '#E1141A', '#9A1218', '#FB923C', '#5A0D12', '#6E5A57'];
+    ? ['#111111', '#3B3B3B', '#666666', '#919191', '#B8B8B8', '#D6D6D6']
+    : ['#F5F5F5', '#C7C7C7', '#9A9A9A', '#707070', '#4D4D4D', '#333333'];
   let body = c.text(32, 48, '## languages', { size: 22, weight: 700 }) + c.text(210, 48, '// 1 square = 1%', { size: 14, fill: T.muted });
   body += sampleBadge(c, 598, 30);
   const pitch = 25, sq = 21, ox = 32, oy = 76;
@@ -545,18 +554,18 @@ async function streakCard(mode) {
     const x = r2(ox + col * pitch), y = r2(oy + row * pitch);
     const m = +d.date.slice(5, 7) - 1;
     if (row === 0 && m !== lastMonth && col < 52) { if (col > 0 || +d.date.slice(8) <= 7) body += c.text(x, oy - 12, MONTHS[m], { size: 12, fill: T.muted }); lastMonth = m; }
-    cells += `<rect class="${c.anim('pop', 0.1 + col * 0.03)}" x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3" fill="${T.ramp[level(d.count)]}"/>`;
+    cells += `<rect class="${c.anim('pop', 0.1 + col * 0.03)}" x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3" fill="${T.streakRamp[level(d.count)]}"/>`;
     if (longestLen && i >= longestStart && i < longestStart + longestLen) {
-      hl += `<rect class="${c.anim('pop', 2.1 + (i - longestStart) * step)}" x="${r2(x - 1.5)}" y="${r2(y - 1.5)}" width="${sq + 3}" height="${sq + 3}" rx="4" fill="${mode === 'light' ? T.ramp[3] : T.ramp[4]}" stroke="${mode === 'light' ? T.text : T.glow}" stroke-width="1.5"/>`;
+      hl += `<rect class="${c.anim('pop', 2.1 + (i - longestStart) * step)}" x="${r2(x - 0.5)}" y="${r2(y - 0.5)}" width="${sq + 1}" height="${sq + 1}" rx="3.2" fill="${T.streakFill}" stroke="${T.streakStroke}" stroke-width="1"/>`;
     }
   });
   body += `<g>${cells}</g><g>${hl}</g>`;
   // legend
   const ly = oy + 7 * pitch + 22;
   body += c.text(ox, ly + 11, 'Less', { size: 12, fill: T.muted });
-  T.ramp.forEach((f, i) => { body += `<rect x="${ox + 40 + i * 17}" y="${ly}" width="13" height="13" rx="3" fill="${f}"/>`; });
+  T.streakRamp.forEach((f, i) => { body += `<rect x="${ox + 40 + i * 17}" y="${ly}" width="13" height="13" rx="3" fill="${f}"/>`; });
   body += c.text(ox + 40 + 5 * 17 + 6, ly + 11, 'More', { size: 12, fill: T.muted });
-  body += `<rect x="${ox + 180}" y="${ly}" width="13" height="13" rx="3" fill="${mode === 'light' ? T.ramp[3] : T.ramp[4]}" stroke="${mode === 'light' ? T.text : T.glow}" stroke-width="1.5"/>` + c.text(ox + 200, ly + 11, 'longest streak', { size: 12, fill: T.muted });
+  body += `<rect x="${ox + 180}" y="${ly}" width="13" height="13" rx="3" fill="${T.streakFill}" stroke="${T.streakStroke}" stroke-width="1.5"/>` + c.text(ox + 200, ly + 11, 'longest streak', { size: 12, fill: T.muted });
 
   // side panel
   const px = 980;
@@ -569,8 +578,9 @@ async function streakCard(mode) {
   ];
   rowsP.forEach(([label, val, sub], i) => {
     const y = 100 + i * 66;
-    body += `<g class="${c.anim('rise', 1.2 + i * 0.3)}">` + c.text(px, y, label, { size: 13, fill: T.muted }) +
-      c.text(px, y + 26, val, { size: 24, weight: 700, fill: i === 2 ? ACCENT : T.text }) + c.text(px, y + 44, sub, { size: 12, fill: T.muted }) + `</g>`;
+    body += `<g class="${c.anim('rise', 1.2 + i * 0.3)}">` +
+      (i === 2 ? `<rect x="${px}" y="${y - 10}" width="10" height="10" rx="2.5" fill="${T.streakFill}"/>` + c.text(px + 16, y, label, { size: 13, fill: T.muted }) : c.text(px, y, label, { size: 13, fill: T.muted })) +
+      c.text(px, y + 26, val, { size: 24, weight: 700, fill: i === 2 ? T.accent : T.text }) + c.text(px, y + 44, sub, { size: 12, fill: T.muted }) + `</g>`;
   });
   return c.svg(body, `Contributions: ${total} in the last year, current streak ${current.len} days, longest streak ${longest.len} days`);
 }
@@ -588,14 +598,14 @@ async function projectCard(mode, p, idx) {
   const T = c.T;
   const s0 = 0.2 + idx * 0.15;
   let body = `<g class="${c.anim('pop', s0)}"><rect x="28" y="30" width="34" height="34" rx="8" fill="${T.ramp[0]}" stroke="${T.border}"/>` +
-    icon({ icon: 'repo' }, 35, 37, 20, ACCENT) + `</g>`;
+    icon({ icon: 'repo' }, 35, 37, 20, T.accent) + `</g>`;
   const name = p.name.length > 34 ? p.name.slice(0, 33) + '.' : p.name;
-  body += c.text(76, 55, name, { size: 21, weight: 700, fill: mode === 'light' ? T.ramp[4] : T.ramp[4], cls: c.anim('rise', s0 + 0.1) });
+  body += c.text(76, 55, name, { size: 21, weight: 700, fill: T.accent, cls: c.anim('rise', s0 + 0.1) });
   body += c.text(598, 55, '->', { size: 20, fill: T.muted, anchor: 'end', cls: c.anim('rise', s0 + 0.1) });
   wrap(p.description, 52, 3).forEach((ln, i) => { body += c.text(30, 98 + i * 24, ln, { size: 16, fill: T.muted, cls: c.anim('rise', s0 + 0.2 + i * 0.1) }); });
   let x = 30;
   const y = 186;
-  body += `<g class="${c.anim('rise', s0 + 0.45)}"><rect x="${x}" y="${y - 12}" width="13" height="13" rx="3" fill="${ACCENT}"/>` + c.text(x + 21, y, p.language, { size: 14 }) + `</g>`;
+  body += `<g class="${c.anim('rise', s0 + 0.45)}"><rect x="${x}" y="${y - 12}" width="13" height="13" rx="3" fill="${T.accent}"/>` + c.text(x + 21, y, p.language, { size: 14 }) + `</g>`;
   x += 21 + p.language.length * 14 * CW + 20;
   (p.tags || []).slice(0, 3).forEach((tg, i) => {
     const w = tg.length * 13 * CW + 20;
@@ -610,9 +620,9 @@ async function linkCard(mode, l, idx) {
   const c = new Card(`link-${idx + 1}`, 400, 96, mode, 12);
   const T = c.T;
   const spec = iconsBySlug.has(l.icon) ? { slug: l.icon } : { icon: l.icon };
-  let body = `<g class="${c.anim('pop', 0.2 + idx * 0.15)}"><rect x="24" y="22" width="52" height="52" rx="12" fill="${T.ramp[0]}" stroke="${T.border}"/>` + icon(spec, 36, 34, 28, mode === 'light' ? T.ramp[4] : T.ramp[4]) + `</g>`;
+  let body = `<g class="${c.anim('pop', 0.2 + idx * 0.15)}"><rect x="24" y="22" width="52" height="52" rx="12" fill="${T.ramp[0]}" stroke="${T.border}"/>` + icon(spec, 36, 34, 28, T.accent) + `</g>`;
   body += c.text(96, 56, l.label, { size: 22, weight: 700, cls: c.anim('rise', 0.35 + idx * 0.15) });
-  body += c.text(372, 56, '->', { size: 20, fill: ACCENT, anchor: 'end', cls: c.anim('rise', 0.45 + idx * 0.15) });
+  body += c.text(372, 56, '->', { size: 20, fill: T.accent, anchor: 'end', cls: c.anim('rise', 0.45 + idx * 0.15) });
   return c.svg(body, l.label);
 }
 
@@ -622,7 +632,7 @@ async function footerCard(mode) {
   const cmd = 'git push origin main';
   const fs = 20, cw = fs * CW;
   const x0 = 60;
-  let body = c.text(32, 58, '$', { size: fs, weight: 700, fill: ACCENT });
+  let body = c.text(32, 58, '$', { size: fs, weight: 700, fill: T.accent });
   // typing: reveal the command with a stepped clip
   const tw = cmd.length * cw;
   c.css.push(`@keyframes ty{0%,${c.P(0.2)}%{width:0}${c.P(1.4)}%,${c.P(c.clear)}%{width:${r2(tw + 4)}px}${c.P(c.clear + 0.3)}%,100%{width:0}}.ty{animation:ty ${c.D}s steps(${cmd.length}) infinite}`);
@@ -634,8 +644,8 @@ async function footerCard(mode) {
     body += `<rect class="${c.anim('pop', 1.6 + i * 0.045)}" x="${bx + i * bp}" y="${by}" width="${bw}" height="${bw}" rx="3.5" fill="${T.ramp[1 + Math.min(3, Math.floor((i / nb) * 4))]}"/>`;
   }
   body += c.text(bx + nb * bp + 14, by + 14, '100% done', { size: 15, fill: T.muted, cls: c.anim('fade', 1.6 + nb * 0.045) });
-  body += c.text(32, 140, 'Everything up-to-date', { size: fs, weight: 700, fill: ACCENT, cls: c.anim('rise', 1.9 + nb * 0.045) });
-  body += c.text(1248, 140, `thanks for visiting Â· ${config.username}`, { size: 14, fill: T.muted, anchor: 'end', cls: c.anim('fade', 2.2 + nb * 0.045) });
+  body += c.text(32, 140, 'Everything up-to-date', { size: fs, weight: 700, fill: T.accent, cls: c.anim('rise', 1.9 + nb * 0.045) });
+  body += c.text(1248, 140, `thanks for visiting \u00b7 ${config.username}`, { size: 14, fill: T.muted, anchor: 'end', cls: c.anim('fade', 2.2 + nb * 0.045) });
   return c.svg(body, 'git push origin main - Everything up-to-date');
 }
 
